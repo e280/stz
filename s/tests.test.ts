@@ -12,8 +12,10 @@ import dig from "./dig/test.js"
 import ok from "./ok/test.js"
 import defer from "./defer.test.js"
 import rand from "./rand/test.js"
+import scoped from "./scoped.test.js"
 
 await science.run({
+	scoped,
 	data,
 	debounce,
 	microbounce,
