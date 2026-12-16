@@ -1,8 +1,8 @@
 
 import "./pony/symbols.js"
+import {off, Off} from "./off.js"
 import {defer, Deferred} from "./defer.js"
 
-export type Off = (() => void) & Disposable
 export type On<P extends any[] = []> = (fn: Fn<P>) => Off
 export type Publish<P extends any[] = []> = (...p: P) => void
 
@@ -26,10 +26,6 @@ export function pubby<P extends any[] = []>(fn?: Fn<P>) {
 }
 
 type Fn<P extends any[]> = (...p: P) => unknown
-
-function off(fn: () => void): Off {
-	return Object.assign(fn, {[Symbol.dispose]: fn})
-}
 
 function mk<P extends any[]>() {
 	const set = new Set<Fn<P>>()
