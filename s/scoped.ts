@@ -1,47 +1,79 @@
 
 import "./pony/symbols.js"
 import {DisposableStack} from "./pony/disposable-stack.js"
+import {AsyncDisposableStack} from "./pony/async-disposable-stack.js"
 
-export type Scoped = {
-	<X extends Disposable | null | undefined>(x: X): X
-	readonly disposed: boolean
-	use: <X extends Disposable | null | undefined>(x: X) => X
-	adopt: <X>(x: X, onDispose: (x: X) => void) => X
-	defer: (fn: () => void) => void
+type Stack = DisposableStack | AsyncDisposableStack
+
+type Bound<S extends Stack> = S["use"] & Pick<S,
+	"disposed" | "use" | "adopt" | "defer" | typeof Symbol.toStringTag>
+
+export type Scoped = Bound<DisposableStack> & {
 	move: () => Scoped
 	dispose: () => void
 	[Symbol.dispose]: () => void
-	readonly [Symbol.toStringTag]: string
 }
 
-export function scoped<X extends Disposable | null>(x?: X): Scoped {
-	const scope = wrap(new DisposableStack())
-	scope.use(x)
+export type AsyncScoped = Bound<AsyncDisposableStack> & {
+	move: () => AsyncScoped
+	disposeAsync: () => Promise<void>
+	[Symbol.asyncDispose]: () => Promise<void>
+}
+
+export function scoped(x?: Disposable | null): Scoped {
+	const scope = wrapSync(new DisposableStack())
+	if (x != null) scope(x)
 	return scope
 }
 
-scoped.defer = (dispose: () => void) => {
+scoped.defer = (fn: () => void): Scoped => {
 	const scope = scoped()
-	scope.defer(dispose)
+	scope.defer(fn)
 	return scope
 }
 
-function wrap(stack: DisposableStack): Scoped {
-	const use = stack.use.bind(stack)
+export function asyncScoped(x?: Disposable | AsyncDisposable | null): AsyncScoped {
+	const scope = wrapAsync(new AsyncDisposableStack())
+	if (x != null) scope(x)
+	return scope
+}
+
+asyncScoped.defer = (fn: () => void | PromiseLike<void>): AsyncScoped => {
+	const scope = asyncScoped()
+	scope.defer(fn)
+	return scope
+}
+
+function wrapSync(stack: DisposableStack): Scoped {
 	const dispose = stack.dispose.bind(stack)
+	return Object.assign(wrap(stack, "Scoped"), {
+		dispose,
+		move: () => wrapSync(stack.move()),
+		[Symbol.dispose]: dispose,
+	})
+}
+
+function wrapAsync(stack: AsyncDisposableStack): AsyncScoped {
+	const disposeAsync = stack.disposeAsync.bind(stack)
+	return Object.assign(wrap(stack, "AsyncScoped"), {
+		disposeAsync,
+		move: () => wrapAsync(stack.move()),
+		[Symbol.asyncDispose]: disposeAsync,
+	})
+}
+
+function wrap<S extends Stack>(stack: S, tag: string): Bound<S> {
+	const use = stack.use.bind(stack)
 
 	return Object.defineProperty(
 		Object.assign(use, {
 			use,
-			dispose,
 			adopt: stack.adopt.bind(stack),
 			defer: stack.defer.bind(stack),
-			move: () => wrap(stack.move()),
-			[Symbol.dispose]: dispose,
-			[Symbol.toStringTag]: "Scopey",
+			[Symbol.toStringTag]: tag,
 		}),
 		"disposed",
 		{get: () => stack.disposed},
-	) as Scoped
+	) as Bound<S>
 }
 
