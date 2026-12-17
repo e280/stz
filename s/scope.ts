@@ -11,7 +11,7 @@ type Cleanup = () => void
 type AsyncCleanup = () => void | PromiseLike<void>
 
 export type Scope = {
-	<X extends Resource>(x?: X): X
+	<X extends Resource>(x: X): X
 	readonly disposed: boolean
 	use<X extends Resource>(x: X): X
 	adopt<X>(x: X, fn: (x: X) => void): X
@@ -23,7 +23,7 @@ export type Scope = {
 }
 
 export type AsyncScope = {
-	<X extends AsyncResource>(x?: X): X
+	<X extends AsyncResource>(x: X): X
 	readonly disposed: boolean
 	use<X extends AsyncResource>(x: X): X
 	adopt<X>(x: X, fn: (x: X) => void | PromiseLike<void>): X
