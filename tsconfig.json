@@ -4,7 +4,7 @@
 		"rootDir": "s",
 		"outDir": "x",
 		"target": "es2025",
-		"lib": ["es2025", "dom"],
+		"lib": ["esnext", "dom"],
 		"types": [],
 		"module": "nodenext",
 		"moduleResolution": "nodenext",
