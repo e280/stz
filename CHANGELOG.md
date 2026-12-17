@@ -8,6 +8,61 @@
 
 <br/>
 
+## v0.5
+
+### v0.5.0
+- 🟥 upgrade to es2026 and typescript 7.1.
+- 🟥 completely redesign resource management around javascript's new explicit resource management standard (`using` and `await using`).
+    - 🟥 delete old `Scope`, `Scoped`, `scoped`, and `Trash` facilities.
+    - 🍏 introduce new `scope` and `asyncScope` fns, based on `DisposableStack` and `AsyncDisposableStack`.
+    - 🍏 scopes are directly invocable, as shorthand for `.use()`.
+    - 🍏 scopes support `.move()` for transferring ownership of resources.
+    - 🍏 scopes use internal ponyfills for disposable stacks, and automatically polyfill missing disposal symbols.
+    - 🍏 new `off(fn)` helper and `Off` type, representing cleanup fns that are also `Disposable`.
+    - 🍏 integrate disposable support into `ev`, `cycle`, `subby`, and `pubby`.
+    - 🔶 deprecate `disposer`, `Disposer`, `Disposable` (our old type), and `disposables`, in favor of the new standard and scope facilities.
+        ```ts
+        using use = scope()
+        use(ev(window, {resize: onResize}))
+        use(onChange(fn))
+        use.defer(() => console.log("goodbye"))
+        ```
+- 🟥 delete previously deprecated stuff.
+    - `count2d` -> `grid`
+    - `dataViewFrom` -> `dataView`
+    - `happy`, `sad` -> `isHappy`, `isSad`
+    - `is` namespace -> direct fns like `isNumber`, `isString`, etc.
+    - `deep` namespace -> direct fns like `deepEqual`, `deepFreeze`, etc.
+    - `time` namespace -> direct time fns.
+    - `ob`, `obMap`, `obFilter` -> `obmap`, `obfilter`
+    - `sub`, `pub`, `xub`, and their associated types -> `subby`, `pubby`, and their associated types.
+- 🟥 migrate `Rollerstat` to `subby`.
+    - `.on` is now just a subscription fn, without the old pubsub facilities attached.
+- 🟥 simplify `mulberry` signature to `mulberry(...entropy)`.
+    - accepts any number of strings and numbers.
+    - all entropy is now processed through `hash32`.
+    - **single-number seeds now produce different random sequences!**
+    - `mulberry()` is now deterministic. use `mulberry(rand32())` for a random seed.
+- 🔶 rename time fns (old names are deprecated).
+    - `pastSeconds` -> `secondsAgo`
+    - `futureSeconds` -> `secondsAhead`
+    - likewise for minutes, hours, and days.
+- 🔶 deprecate `deepClone` in favor of native `structuredClone` (note their cloning semantics differ).
+- 🔶 deprecate `escapeRegex` in favor of native `RegExp.escape`.
+- 🍏 enhance `guarantee` to follow native `Map.getOrInsertComputed` semantics while supporting custom `MapLike` structures.
+    - pass the key to the factory fn.
+    - validate factory fn callability.
+    - canonicalize negative-zero keys.
+- 🍏 add `canonicalKey` helper for canonicalizing map keys.
+- 🍏 upgrade `Bimap` for compatibility with es2026.
+    - override `getOrInsert` and `getOrInsertComputed` to maintain bidirectional mappings.
+    - fix negative-zero key canonicalization.
+- 🍏 update dependencies.
+
+
+
+<br/>
+
 ## v0.4
 
 ### v0.4.19
