@@ -6,7 +6,7 @@
 	"author": "Chase Moskal <chasemoskal@gmail.com>",
 	"type": "module",
 	"main": "./x/index.js",
-	"sideEffects": false,
+	"sideEffects": ["./x/pony/symbols.js"],
 	"exports": {
 		".": "./x/index.js",
 		"./maybe": "./x/maybe/index.js"
