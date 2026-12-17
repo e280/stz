@@ -1,5 +1,5 @@
 
-import {ob} from "../../ob.js"
+import {obmap} from "../../ob.js"
 import {bytes} from "../bytes.js"
 import {GrammarTemplate, PhraseFns} from "./types.js"
 
@@ -22,7 +22,7 @@ export class Grammar<P extends PhraseFns> {
 
 		let indexCounter = 0
 
-		const phrases = ob(this.phraseFns).map(fn => {
+		const phrases = obmap(this.phraseFns, fn => {
 			const index = indexCounter++
 			const start = index * bytesPerPhrase
 			const end = Math.min(start + bytesPerPhrase, bytes.length - 1)

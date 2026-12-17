@@ -1,7 +1,7 @@
 
 import {Science, test, expect} from "@e280/science"
-import {ob} from "../ob.js"
 import {txt} from "./txt.js"
+import {obmap} from "../ob.js"
 import {bytes} from "./bytes.js"
 import {BaseX} from "./base-x.js"
 import {base58, base64, base64url, hex} from "./base-x-codecs.js"
@@ -81,7 +81,7 @@ export default Science.suite({
 
 	"baseX": Science.suite({
 		lexicons: Science.suite(
-			ob(BaseX.lexicons).map(lex => testBoth(new BaseX(lex)))
+			obmap(BaseX.lexicons, lex => testBoth(new BaseX(lex)))
 		),
 
 		compat: Science.suite({
