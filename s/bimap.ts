@@ -1,5 +1,5 @@
 
-import {guarantee} from "./utensils/map.js"
+import {canonicalKey, guarantee} from "./utensils/map.js"
 
 export class Bimap<K, V> extends Map<K, V> {
 	#keys = new Map<V, K>()
@@ -16,6 +16,8 @@ export class Bimap<K, V> extends Map<K, V> {
 	}
 
 	override set(key: K, value: V) {
+		key = canonicalKey(key)
+
 		if (this.has(key))
 			this.#keys.delete(this.get(key)!)
 

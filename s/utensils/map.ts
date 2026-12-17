@@ -22,7 +22,7 @@ export function guarantee<K, V>(map: MapLike<K, V>, key: K, make: (key: K) => V)
 	if (!isFn(make))
 		throw new TypeError("expected a function")
 
-	key = canonicalMapKey(key)
+	key = canonicalKey(key)
 
 	if (map.has(key))
 		return map.get(key)!
@@ -39,7 +39,7 @@ export function setEntries<K, V, M extends Pick<MapLike<K, V>, "set">>(map: M, e
 	return map
 }
 
-function canonicalMapKey<K>(key: K) {
+export function canonicalKey<K>(key: K) {
 	return key === 0
 		? 0 as K
 		: key
