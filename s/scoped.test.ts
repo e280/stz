@@ -9,8 +9,8 @@ export default suite({
 			let lastCall = 0
 			const onCall = subby()
 			{
-				using scope = scoped()
-				scope(onCall(() => lastCall++))
+				using use = scoped()
+				use(onCall(() => lastCall++))
 				onCall.publish()
 				expect(lastCall).is(1)
 			}
@@ -22,11 +22,11 @@ export default suite({
 			let lastCall = 0
 			const onCall = subby()
 			function something() {
-				using scope = scoped()
-				scope(onCall(() => lastCall++))
+				using use = scoped()
+				use(onCall(() => lastCall++))
 				onCall.publish()
 				expect(lastCall).is(1)
-				return scope.move()
+				return use.move()
 			}
 			{
 				using _ = something()
@@ -35,6 +35,28 @@ export default suite({
 			}
 			onCall.publish()
 			expect(lastCall).is(2)
+		}),
+
+		"moved scope is still a proper scope": test(async() => {
+			let disposed = 0
+			const disposable = {[Symbol.dispose]: () => void disposed++}
+
+			const use = scoped()
+			const use2 = use.move()
+
+			expect(use.disposed).is(true)
+			expect(use2.disposed).is(false)
+			expect(use2(disposable)).is(disposable)
+
+			use.dispose()
+			expect(disposed).is(0)
+
+			use2.dispose()
+			expect(disposed).is(1)
+			expect(use2.disposed).is(true)
+
+			use2.dispose()
+			expect(disposed).is(1)
 		}),
 	}),
 
@@ -45,10 +67,10 @@ export default suite({
 			const onCall = subby()
 
 			{
-				await using scope = asyncScoped()
+				await using use = asyncScoped()
 
-				scope(onCall(() => lastCall++))
-				scope.defer(async() => {
+				use(onCall(() => lastCall++))
+				use.defer(async() => {
 					await Promise.resolve()
 					cleaned = true
 				})
@@ -69,17 +91,17 @@ export default suite({
 			const onCall = subby()
 
 			async function something() {
-				await using scope = asyncScoped()
+				await using use = asyncScoped()
 
-				scope(onCall(() => lastCall++))
-				scope.defer(async() => {
+				use(onCall(() => lastCall++))
+				use.defer(async() => {
 					await Promise.resolve()
 					cleaned = true
 				})
 
 				onCall.publish()
 				expect(lastCall).is(1)
-				return scope.move()
+				return use.move()
 			}
 
 			{

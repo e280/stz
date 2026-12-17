@@ -1,79 +1,139 @@
 
 import "./pony/symbols.js"
+import {isHappy} from "./is.js"
 import {DisposableStack} from "./pony/disposable-stack.js"
 import {AsyncDisposableStack} from "./pony/async-disposable-stack.js"
 
-type Stack = DisposableStack | AsyncDisposableStack
+type Resource = Disposable | null | undefined
+type AsyncResource = Resource | AsyncDisposable
 
-type Bound<S extends Stack> = S["use"] & Pick<S,
-	"disposed" | "use" | "adopt" | "defer" | typeof Symbol.toStringTag>
+type Cleanup = () => void
+type AsyncCleanup = () => void | PromiseLike<void>
 
-export type Scoped = Bound<DisposableStack> & {
-	move: () => Scoped
-	dispose: () => void
-	[Symbol.dispose]: () => void
+export type Scoped = {
+	<X extends Resource>(x?: X): X
+	readonly disposed: boolean
+	use<X extends Resource>(x: X): X
+	adopt<X>(x: X, fn: (x: X) => void): X
+	defer(fn: Cleanup): void
+	move(): Scoped
+	dispose(): void
+	[Symbol.dispose](): void
+	readonly [Symbol.toStringTag]: string
 }
 
-export type AsyncScoped = Bound<AsyncDisposableStack> & {
-	move: () => AsyncScoped
-	disposeAsync: () => Promise<void>
-	[Symbol.asyncDispose]: () => Promise<void>
+export type AsyncScoped = {
+	<X extends AsyncResource>(x?: X): X
+	readonly disposed: boolean
+	use<X extends AsyncResource>(x: X): X
+	adopt<X>(x: X, fn: (x: X) => void | PromiseLike<void>): X
+	defer(fn: AsyncCleanup): void
+	move(): AsyncScoped
+	disposeAsync(): Promise<void>
+	[Symbol.asyncDispose](): Promise<void>
+	readonly [Symbol.toStringTag]: string
 }
 
-export function scoped(x?: Disposable | null): Scoped {
+export function scoped(x?: Resource): Scoped {
 	const scope = wrapSync(new DisposableStack())
-	if (x != null) scope(x)
+	if (isHappy(x)) scope(x)
 	return scope
 }
 
-scoped.defer = (fn: () => void): Scoped => {
+scoped.defer = (fn: Cleanup): Scoped => {
 	const scope = scoped()
 	scope.defer(fn)
 	return scope
 }
 
-export function asyncScoped(x?: Disposable | AsyncDisposable | null): AsyncScoped {
+export function asyncScoped(x?: AsyncResource): AsyncScoped {
 	const scope = wrapAsync(new AsyncDisposableStack())
-	if (x != null) scope(x)
+	if (isHappy(x)) scope(x)
 	return scope
 }
 
-asyncScoped.defer = (fn: () => void | PromiseLike<void>): AsyncScoped => {
+asyncScoped.defer = (fn: AsyncCleanup): AsyncScoped => {
 	const scope = asyncScoped()
 	scope.defer(fn)
 	return scope
 }
 
+const _stack = Symbol("stack")
+
+class SyncMethods {
+	declare [_stack]: DisposableStack
+
+	get disposed() { return this[_stack].disposed }
+	get [Symbol.toStringTag]() { return "Scoped" }
+
+	use<X extends Resource>(x: X) {
+		return this[_stack].use(x)
+	}
+
+	adopt<X>(x: X, fn: (x: X) => void) {
+		return this[_stack].adopt(x, fn)
+	}
+
+	defer(fn: Cleanup) {
+		this[_stack].defer(fn)
+	}
+
+	move() {
+		return wrapSync(this[_stack].move())
+	}
+
+	dispose() {
+		this[_stack].dispose()
+	}
+
+	[Symbol.dispose]() {
+		this.dispose()
+	}
+}
+
+class AsyncMethods {
+	declare [_stack]: AsyncDisposableStack
+
+	get disposed() { return this[_stack].disposed }
+	get [Symbol.toStringTag]() { return "AsyncScoped" }
+
+	use<X extends AsyncResource>(x: X) {
+		return this[_stack].use(x)
+	}
+
+	adopt<X>(x: X, fn: (x: X) => void | PromiseLike<void>) {
+		return this[_stack].adopt(x, fn)
+	}
+
+	defer(fn: AsyncCleanup) {
+		this[_stack].defer(fn)
+	}
+
+	move() {
+		return wrapAsync(this[_stack].move())
+	}
+
+	disposeAsync() {
+		return this[_stack].disposeAsync()
+	}
+
+	[Symbol.asyncDispose]() {
+		return this.disposeAsync()
+	}
+}
+
+Object.setPrototypeOf(SyncMethods.prototype, Function.prototype)
+Object.setPrototypeOf(AsyncMethods.prototype, Function.prototype)
+
 function wrapSync(stack: DisposableStack): Scoped {
-	const dispose = stack.dispose.bind(stack)
-	return Object.assign(wrap(stack, "Scoped"), {
-		dispose,
-		move: () => wrapSync(stack.move()),
-		[Symbol.dispose]: dispose,
-	})
+	const scope = <X extends Resource>(x: X) => stack.use(x)
+	Object.defineProperty(scope, _stack, {value: stack})
+	return Object.setPrototypeOf(scope, SyncMethods.prototype) as Scoped
 }
 
 function wrapAsync(stack: AsyncDisposableStack): AsyncScoped {
-	const disposeAsync = stack.disposeAsync.bind(stack)
-	return Object.assign(wrap(stack, "AsyncScoped"), {
-		disposeAsync,
-		move: () => wrapAsync(stack.move()),
-		[Symbol.asyncDispose]: disposeAsync,
-	})
-}
-
-function wrap<S extends Stack>(stack: S, tag: string): Bound<S> {
-	const use = stack.use.bind(stack)
-
-	return Object.defineProperty(
-		Object.assign(use, {
-			use,
-			adopt: stack.adopt.bind(stack),
-			defer: stack.defer.bind(stack),
-			[Symbol.toStringTag]: tag,
-		}),
-		"disposed",
-		{get: () => stack.disposed},
-	) as Bound<S>
+	const scope = <X extends AsyncResource>(x: X) => stack.use(x)
+	Object.defineProperty(scope, _stack, {value: stack})
+	return Object.setPrototypeOf(scope, AsyncMethods.prototype) as AsyncScoped
 }
 
