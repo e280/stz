@@ -10,50 +10,50 @@ type AsyncResource = Resource | AsyncDisposable
 type Cleanup = () => void
 type AsyncCleanup = () => void | PromiseLike<void>
 
-export type Scoped = {
+export type Scope = {
 	<X extends Resource>(x?: X): X
 	readonly disposed: boolean
 	use<X extends Resource>(x: X): X
 	adopt<X>(x: X, fn: (x: X) => void): X
 	defer(fn: Cleanup): void
-	move(): Scoped
+	move(): Scope
 	dispose(): void
 	[Symbol.dispose](): void
 	readonly [Symbol.toStringTag]: string
 }
 
-export type AsyncScoped = {
+export type AsyncScope = {
 	<X extends AsyncResource>(x?: X): X
 	readonly disposed: boolean
 	use<X extends AsyncResource>(x: X): X
 	adopt<X>(x: X, fn: (x: X) => void | PromiseLike<void>): X
 	defer(fn: AsyncCleanup): void
-	move(): AsyncScoped
+	move(): AsyncScope
 	disposeAsync(): Promise<void>
 	[Symbol.asyncDispose](): Promise<void>
 	readonly [Symbol.toStringTag]: string
 }
 
-export function scoped(x?: Resource): Scoped {
-	const scope = wrapSync(new DisposableStack())
-	if (isHappy(x)) scope(x)
-	return scope
+export function scope(x?: Resource): Scope {
+	const use = wrapSync(new DisposableStack())
+	if (isHappy(x)) use(x)
+	return use
 }
 
-scoped.defer = (fn: Cleanup): Scoped => {
-	const scope = scoped()
-	scope.defer(fn)
-	return scope
+scope.defer = (fn: Cleanup): Scope => {
+	const use = scope()
+	use.defer(fn)
+	return use
 }
 
-export function asyncScoped(x?: AsyncResource): AsyncScoped {
+export function asyncScope(x?: AsyncResource): AsyncScope {
 	const scope = wrapAsync(new AsyncDisposableStack())
 	if (isHappy(x)) scope(x)
 	return scope
 }
 
-asyncScoped.defer = (fn: AsyncCleanup): AsyncScoped => {
-	const scope = asyncScoped()
+asyncScope.defer = (fn: AsyncCleanup): AsyncScope => {
+	const scope = asyncScope()
 	scope.defer(fn)
 	return scope
 }
@@ -125,15 +125,15 @@ class AsyncMethods {
 Object.setPrototypeOf(SyncMethods.prototype, Function.prototype)
 Object.setPrototypeOf(AsyncMethods.prototype, Function.prototype)
 
-function wrapSync(stack: DisposableStack): Scoped {
+function wrapSync(stack: DisposableStack): Scope {
 	const scope = <X extends Resource>(x: X) => stack.use(x)
 	Object.defineProperty(scope, _stack, {value: stack})
-	return Object.setPrototypeOf(scope, SyncMethods.prototype) as Scoped
+	return Object.setPrototypeOf(scope, SyncMethods.prototype) as Scope
 }
 
-function wrapAsync(stack: AsyncDisposableStack): AsyncScoped {
+function wrapAsync(stack: AsyncDisposableStack): AsyncScope {
 	const scope = <X extends AsyncResource>(x: X) => stack.use(x)
 	Object.defineProperty(scope, _stack, {value: stack})
-	return Object.setPrototypeOf(scope, AsyncMethods.prototype) as AsyncScoped
+	return Object.setPrototypeOf(scope, AsyncMethods.prototype) as AsyncScope
 }
 

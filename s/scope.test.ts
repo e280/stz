@@ -1,7 +1,7 @@
 
 import {suite, expect, test} from "@e280/science"
 import {subby} from "./subby.js"
-import {asyncScoped, scoped} from "./scoped.js"
+import {asyncScope, scope} from "./scope.js"
 
 export default suite({
 	"sync": suite({
@@ -9,7 +9,7 @@ export default suite({
 			let lastCall = 0
 			const onCall = subby()
 			{
-				using use = scoped()
+				using use = scope()
 				use(onCall(() => lastCall++))
 				onCall.publish()
 				expect(lastCall).is(1)
@@ -22,7 +22,7 @@ export default suite({
 			let lastCall = 0
 			const onCall = subby()
 			function something() {
-				using use = scoped()
+				using use = scope()
 				use(onCall(() => lastCall++))
 				onCall.publish()
 				expect(lastCall).is(1)
@@ -41,7 +41,7 @@ export default suite({
 			let disposed = 0
 			const disposable = {[Symbol.dispose]: () => void disposed++}
 
-			const use = scoped()
+			const use = scope()
 			const use2 = use.move()
 
 			expect(use.disposed).is(true)
@@ -67,7 +67,7 @@ export default suite({
 			const onCall = subby()
 
 			{
-				await using use = asyncScoped()
+				await using use = asyncScope()
 
 				use(onCall(() => lastCall++))
 				use.defer(async() => {
@@ -91,7 +91,7 @@ export default suite({
 			const onCall = subby()
 
 			async function something() {
-				await using use = asyncScoped()
+				await using use = asyncScope()
 
 				use(onCall(() => lastCall++))
 				use.defer(async() => {
