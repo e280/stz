@@ -315,7 +315,7 @@ import {got} from "@e280/stz"
 
 ## 🧹 housekeeping
 
-- ♻️ **scope** — collect resources so they can be disposed of together.  
+- ♻️ **scope** — a `DisposableStack` which is also a directly-callable `use` fn.  
     > scope is just a sugar for `DisposableStack` with some extra features.
     ```ts
     import {scope} from "@e280/stz"
@@ -335,7 +335,7 @@ import {got} from "@e280/stz"
       return use.move()
     }
     ```
-- ♻️ **asyncScope** — same as `scope` but for async stuff.  
+- ♻️ **asyncScope** — same as `scope` but for `AsyncDisposableStack` stuff.  
     ```ts
     import {asyncScope} from "@e280/stz"
     ```

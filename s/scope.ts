@@ -4,6 +4,7 @@ export interface Scope extends DisposableStack {
 	move(): Scope
 }
 
+/** it's a `DisposableStack` which itself is a directly callable alias fn for the `use` method. */
 export function scope(stack = new DisposableStack()): Scope {
 	const use = stack.use.bind(stack)
 	return Object.defineProperties(
@@ -28,6 +29,7 @@ export interface AsyncScope extends AsyncDisposableStack {
 	move(): AsyncScope
 }
 
+/** it's a `AsyncDisposableStack` which itself is a directly callable alias fn for the `use` method. */
 export function asyncScope(stack = new AsyncDisposableStack()): AsyncScope {
 	const use = stack.use.bind(stack)
 	return Object.defineProperties(
