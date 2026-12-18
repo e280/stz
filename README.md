@@ -47,7 +47,8 @@ import {got} from "@e280/stz"
     ```ts
     setEntries(map, [["my_key1", 123], ["my_key2", 234]])
     ```
-- **Bimap** — like a normal map, but `keyOf` makes it double-sided.
+- **Bimap** — like a normal map, but `keyOf` makes it double-sided.  
+    > values need to be unique, just like the keys.
     ```ts
     const labels = new Bimap<number, string>()
     labels.set(1, "alpha")
@@ -289,7 +290,7 @@ import {got} from "@e280/stz"
     const {on, publish} = subby()
     ```
     ```ts
-    const {publishAsync} = subby()
+    const {publishAsync} = subby<[number]>()
 
     await publishAsync(123)
       // awaits every listener (they can be async).
@@ -339,7 +340,7 @@ import {got} from "@e280/stz"
     import {asyncScope} from "@e280/stz"
     ```
     ```ts
-    function setupMyStuff() {
+    async function setupMyStuff() {
       await using use = asyncScope()
 
       // collect disposable resources.
@@ -366,7 +367,7 @@ import {got} from "@e280/stz"
     ```
     ```ts
     // ♻️ disposable.
-    using on = ev(window, myListeners)
+    using off = ev(window, myListeners)
     ```
 
 
@@ -419,10 +420,10 @@ import {got} from "@e280/stz"
     const random = mulberry(123)
 
     random()
-      // 0.7872516233474016
+      // 0.4031463374849409
 
     random()
-      // 0.1785435655619949
+      // 0.8645906527526677
     ```
     ```ts
     // seed a number generator with some assorted entropy.
