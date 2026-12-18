@@ -1,5 +1,4 @@
 
-import "./pony/symbols.js"
 import {off, Off} from "./off.js"
 import {defer, Deferred} from "./defer.js"
 

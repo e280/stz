@@ -6,8 +6,8 @@ environment-agnostic zero-dependency tools and utilities. by https://e280.org/
 
 🍴 [**utensils**](#utensils)  
 ⏳ [**async/fns**](#async)  
-📣 [**subby**](#subby)  
-🧹 [**housekeeping**](#housekeeping)  
+📣 [**events**](#events)  
+♻️ [**disposables**](#disposables)  
 🎲 [**rand**](#rand)  
 ✅ [**ok, err, result**](#ok)  
 🧬 [**hex and more**](#hex)  
@@ -252,9 +252,9 @@ import {got} from "@e280/stz"
 
 
 
-<br/><a id="subby"></a>
+<br/><a id="events"></a>
 
-## 📣 subby
+## 📣 events
 
 - **subby** — create a subscriber fn.
     ```ts
@@ -308,13 +308,6 @@ import {got} from "@e280/stz"
     using on = subby()
     using off = on(myFn)
     ```
-
-
-
-<br/><a id="housekeeping"></a>
-
-## 🧹 housekeeping
-
 - **ev** — event listeners.  
     > uses `addEventListener` and `removeEventListener`.
     ```ts
@@ -331,7 +324,23 @@ import {got} from "@e280/stz"
     // ♻️ disposable.
     using off = ev(window, myListeners)
     ```
-- ♻️ **scope** — a `DisposableStack` which is also a directly-callable `use` fn.  
+
+
+
+<br/><a id="disposables"></a>
+
+## ♻️ disposables
+
+- **off** — make a proper disposable from a simple dispose fn.
+    ```ts
+    using fn = off(() => myDispose())
+    ```
+    ```ts
+    // now these two forms are equivalent:
+    fn()
+    fn[Symbol.dispose]()
+    ```
+- **scope** — a `DisposableStack` which is also a directly-callable `use` fn.  
     ```ts
     import {scope} from "@e280/stz"
     ```
@@ -350,7 +359,7 @@ import {got} from "@e280/stz"
       return use.move()
     }
     ```
-- ♻️ **asyncScope** — same as `scope` but for `AsyncDisposableStack`.  
+- **asyncScope** — same as `scope` but for `AsyncDisposableStack`.  
     ```ts
     import {asyncScope} from "@e280/stz"
     ```

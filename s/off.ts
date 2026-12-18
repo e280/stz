@@ -1,9 +1,9 @@
 
-import "./pony/symbols.js"
-
 export type Off = (() => void) & Disposable
 
 export function off(fn: () => void): Off {
-	return Object.assign(fn, {[Symbol.dispose]: fn})
+	const fn2 = () => fn()
+	fn2[Symbol.dispose] = fn2
+	return fn2
 }
 
