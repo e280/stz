@@ -2,6 +2,10 @@
 # 🏂 `@e280/stz`
 > *my typescript everyday carry.*
 
+> ### 🚧 this is prerelease documentation.
+> - for the older stable version, install it with `npm i @e280/stz@0.4` and read the [0.4 docs](https://github.com/e280/stz/tree/v0.4.19).
+> - otherwise, continue reading this document for the experimental v0.5.
+
 environment-agnostic zero-dependency tools and utilities. for evergreen browsers or node 24+. by https://e280.org/
 
 🍴 [**utensils**](#utensils)  
@@ -16,10 +20,11 @@ environment-agnostic zero-dependency tools and utilities. for evergreen browsers
 
 <br/>
 
+- install stz like this:
 ```sh
-npm install @e280/stz
+npm i @e280/stz@next
 ```
-
+- import stz things like this:
 ```ts
 import {got} from "@e280/stz"
 ```
