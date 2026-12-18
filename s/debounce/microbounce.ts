@@ -16,7 +16,8 @@ export function microbounce<F extends (...params: any[]) => any>(fn: F) {
 			queueMicrotask(() => {
 				const {params, deferred} = scheduled!
 				scheduled = null
-				Promise.resolve(fn(...params))
+				Promise.resolve()
+					.then(() => fn(...params))
 					.then(deferred.resolve)
 					.catch(deferred.reject)
 			})
