@@ -38,7 +38,8 @@ import {got} from "@e280/stz"
     ```ts
     const value = need(map, "my_key")
     ```
-- **guarantee** — get-or-create a Map value.
+- **guarantee** — get-or-create a Map value.  
+    > it's like `map.getOrInsertComputed` but works on map-like objects with has/get/set methods.
     ```ts
     const value = guarantee(map, "my_key", () => 123)
     ```
@@ -136,19 +137,19 @@ import {got} from "@e280/stz"
     hours(1)
     days(1)
     ```
-    timestamps after Date.now:
+    timestamps in the future:
     ```ts
-    futureSeconds(1)
-    futureMinutes(1)
-    futureHours(1)
-    futureDays(1)
+    secondsAhead(1)
+    minutesAhead(1)
+    hoursAhead(1)
+    daysAhead(1)
     ```
-    timestamps before Date.now:
+    timestamps in the past:
     ```ts
-    pastSeconds(1)
-    pastMinutes(1)
-    pastHours(1)
-    pastDays(1)
+    secondsAgo(1)
+    minutesAgo(1)
+    hoursAgo(1)
+    daysAgo(1)
     ```
 
 
@@ -170,6 +171,10 @@ import {got} from "@e280/stz"
     ```
     ```ts
     stop() // cancel the cycle.
+    ```
+    ```ts
+    // ♻️ disposable.
+    using stop = cycle(myFn)
     ```
 - **concurrent** — await a group of named promises.
     ```ts
@@ -278,7 +283,7 @@ import {got} from "@e280/stz"
     ```ts
     off() // stop listening.
     ```
-- 🧙‍♂️ 'subby' and 'pubby' give you the same goody-bag.
+- 🧙‍♂️ `subby` and `pubby` give you the same goody-bag.
     ```ts
     // limited 'on' and 'publish' fns without whole toolkit.
     const {on, publish} = subby()
@@ -296,6 +301,12 @@ import {got} from "@e280/stz"
     ```ts
     on.set.size // direct access to the set of listeners.
     ```
+- `subby`, `pubby`, and the `off` fns are all proper disposables.
+    ```ts
+    // ♻️ disposable.
+    using on = subby()
+    using off = on(myFn)
+    ```
 
 
 
@@ -303,7 +314,46 @@ import {got} from "@e280/stz"
 
 ## 🧹 housekeeping
 
-- **ev** — event listeners.
+- ♻️ **scope** — collect resources so they can be disposed of together.  
+    > scope is just a sugar for `DisposableStack` with some extra features.
+    ```ts
+    import {scope} from "@e280/stz"
+    ```
+    ```ts
+    function setupMyStuff() {
+
+      // create the scope.
+      using use = scope()
+
+      // collect disposable resources.
+      use(cycle(myGameloop))
+      use(ev(window, myListeners))
+      use(onChange(myFn))
+
+      // pass the disposal responsibility to the caller.
+      return use.move()
+    }
+    ```
+- ♻️ **asyncScope** — same as `scope` but for async stuff.  
+    ```ts
+    import {asyncScope} from "@e280/stz"
+    ```
+    ```ts
+    function setupMyStuff() {
+      await using use = asyncScope()
+
+      // collect disposable resources.
+      use(cycle(myGameloop))
+
+      use.defer(async() => {
+        await disconnect()
+      })
+
+      return use.move()
+    }
+    ```
+- **ev** — event listeners.  
+    > uses `addEventListener` and `removeEventListener`.
     ```ts
     import {ev} from "@e280/stz"
 
@@ -314,37 +364,9 @@ import {got} from "@e280/stz"
 
     off() // removes both listeners
     ```
-- **disposer** — cleanup resources.
     ```ts
-    const dispose = disposer()
-
-    dispose.schedule(() => console.log("dispose 1"))
-    dispose.schedule(() => console.log("dispose 2"))
-    dispose.schedule(cycle(myGameloop))
-    dispose.schedule(ev(window, {keydown: myKeydown}))
-
-    dispose() // dispose everything backwards
-      // *dispose ev*
-      // *dispose cycle*
-      // "dispose 2"
-      // "dispose 1"
-    ```
-    more disposer tricks.
-    ```ts
-    const myThing = dispose.own(new MyThing(), t => t.dispose())
-      // create a thing and schedule its dispose
-    ```
-    ```ts
-    const myThing = dispose.disposable(new MyThing())
-      // return and schedule a Disposable thing
-    ```
-    ```ts
-    const {dispose, schedule, own, disposable} = disposer()
-
-    schedule(cycle(myGameloop))
-    const myThing = disposable(new MyThing)
-
-    dispose()
+    // ♻️ disposable.
+    using on = ev(window, myListeners)
     ```
 
 
@@ -401,6 +423,10 @@ import {got} from "@e280/stz"
 
     random()
       // 0.1785435655619949
+    ```
+    ```ts
+    // seed a number generator with some assorted entropy.
+    mulberry("terrain", "noise", 123)
     ```
 - **rand32** — crypto-random unsigned 32-bit integer.
     ```ts
