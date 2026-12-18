@@ -35,17 +35,19 @@ export function debounce<xAction extends AnyFunction>(
 		})
 
 		timeout = setTimeout(() => {
+			const batch = waitingQueue
+			const args = latestArgs
+			reset()
+
 			Promise.resolve()
-				.then(() => action(...latestArgs))
+				.then(() => action(...args))
 				.then(r => {
-					for (const {resolve} of waitingQueue)
+					for (const {resolve} of batch)
 						resolve(r)
-					reset()
 				})
 				.catch(err => {
-					for (const {reject} of waitingQueue)
+					for (const {reject} of batch)
 						reject(err)
-					reset()
 				})
 		}, delay)
 
