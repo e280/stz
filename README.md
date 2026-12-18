@@ -315,8 +315,23 @@ import {got} from "@e280/stz"
 
 ## 🧹 housekeeping
 
+- **ev** — event listeners.  
+    > uses `addEventListener` and `removeEventListener`.
+    ```ts
+    import {ev} from "@e280/stz"
+
+    const off = ev(window, {
+	    keydown: event => console.log(event),
+	    keyup: event => console.log(event),
+    })
+
+    off() // removes both listeners
+    ```
+    ```ts
+    // ♻️ disposable.
+    using off = ev(window, myListeners)
+    ```
 - ♻️ **scope** — a `DisposableStack` which is also a directly-callable `use` fn.  
-    > scope is just a sugar for `DisposableStack` with some extra features.
     ```ts
     import {scope} from "@e280/stz"
     ```
@@ -335,7 +350,7 @@ import {got} from "@e280/stz"
       return use.move()
     }
     ```
-- ♻️ **asyncScope** — same as `scope` but for `AsyncDisposableStack` stuff.  
+- ♻️ **asyncScope** — same as `scope` but for `AsyncDisposableStack`.  
     ```ts
     import {asyncScope} from "@e280/stz"
     ```
@@ -352,22 +367,6 @@ import {got} from "@e280/stz"
 
       return use.move()
     }
-    ```
-- **ev** — event listeners.  
-    > uses `addEventListener` and `removeEventListener`.
-    ```ts
-    import {ev} from "@e280/stz"
-
-    const off = ev(window, {
-	    keydown: event => console.log(event),
-	    keyup: event => console.log(event),
-    })
-
-    off() // removes both listeners
-    ```
-    ```ts
-    // ♻️ disposable.
-    using off = ev(window, myListeners)
     ```
 
 
