@@ -1,8 +1,8 @@
 
 # `@e280/stz` changelog
-- 🟥 breaking change
-- 🔶 deprecation or possible breaking change
-- 🍏 harmless addition, fix, or enhancement
+- 🟥 breaking change.
+- 🔶 deprecation or possible breaking change.
+- 🍏 harmless addition, fix, or enhancement.
 
 
 
@@ -12,21 +12,22 @@
 
 ### v0.5.0
 - 🟥 upgrade to es2026 and typescript 7.1.
-- 🟥 completely redesign resource management around javascript's new explicit resource management standard (`using` and `await using`).
-    - 🟥 delete old `Scope`, `Scoped`, `scoped`, and `Trash` facilities.
-    - 🍏 introduce new `scope` and `asyncScope` fns, based on `DisposableStack` and `AsyncDisposableStack`.
-    - 🍏 scopes are directly invocable, as shorthand for `.use()`.
-    - 🍏 scopes support `.move()` for transferring ownership of resources.
-    - 🍏 scopes use internal ponyfills for disposable stacks, and automatically polyfill missing disposal symbols.
-    - 🍏 new `off(fn)` helper and `Off` type, representing cleanup fns that are also `Disposable`.
+- 🟥 completely redesign resource management around javascript's explicit resource management standard (`using` and `await using`).
+    - 🟥 remove the old scope system (`Scope`, `Scoped`, `scoped`, and `Trash`).
+    - 🟥 require native support for the new disposal facilities (stz does not provide polyfills or ponyfills).
+    - 🍏 introduce `off(fn)` and the `Off` type, for making ordinary cleanup fns into proper disposables without mutating the original fn.
     - 🍏 integrate disposable support into `ev`, `cycle`, `subby`, and `pubby`.
-    - 🔶 deprecate `disposer`, `Disposer`, `Disposable` (our old type), and `disposables`, in favor of the new standard and scope facilities.
+    - 🍏 introduce `scope` and `asyncScope`, thin callable wrappers around native `DisposableStack` and `AsyncDisposableStack`.
+        - directly invoke a scope as shorthand for its `.use()` method.
+        - expose the full native stack api.
+        - `.move()` transfers ownership and returns another callable scope.
         ```ts
         using use = scope()
         use(ev(window, {resize: onResize}))
         use(onChange(fn))
         use.defer(() => console.log("goodbye"))
         ```
+    - 🔶 deprecate `disposer`, `Disposer`, `Disposable` (our old type), and `disposables`, in favor of native disposable facilities.
 - 🟥 delete previously deprecated stuff.
     - `count2d` -> `grid`
     - `dataViewFrom` -> `dataView`
@@ -39,9 +40,9 @@
 - 🟥 migrate `Rollerstat` to `subby`.
     - `.on` is now just a subscription fn, without the old pubsub facilities attached.
 - 🟥 simplify `mulberry` signature to `mulberry(...entropy)`.
+    - 🚨 **single-number seeds now produce different random sequences!**
     - accepts any number of strings and numbers.
     - all entropy is now processed through `hash32`.
-    - **single-number seeds now produce different random sequences!**
     - `mulberry()` is now deterministic. use `mulberry(rand32())` for a random seed.
 - 🔶 rename time fns (old names are deprecated).
     - `pastSeconds` -> `secondsAgo`
@@ -57,6 +58,9 @@
 - 🍏 upgrade `Bimap` for compatibility with es2026.
     - override `getOrInsert` and `getOrInsertComputed` to maintain bidirectional mappings.
     - fix negative-zero key canonicalization.
+- 🍏 overhaul readme documentation.
+    - new events and disposables sections.
+    - ♻️ examples demonstrating disposable compatibility.
 - 🍏 update dependencies.
 
 
