@@ -1,8 +1,69 @@
 
 # `@e280/stz` changelog
-- 🟥 breaking change
-- 🔶 deprecation or possible breaking change
-- 🍏 harmless addition, fix, or enhancement
+- 🟥 breaking change.
+- 🔶 deprecation or possible breaking change.
+- 🍏 harmless addition, fix, or enhancement.
+
+
+
+<br/>
+
+## v0.5
+
+### v0.5.0
+- 🟥 upgrade to es2026 and typescript 7.1.
+    - stz now assumes your environment supports `Symbol.dispose`, `DisposableStack`, and other es2026 features.
+    - evergreen browsers. minimum node version `24`.
+- 🟥 completely redesign resource management around javascript's explicit resource management standard (`using` and `await using`).
+    - 🟥 remove the old scope system (`Scope`, `Scoped`, `scoped`, and `Trash`).
+    - 🟥 require native support for the new disposal facilities (stz does not provide polyfills or ponyfills).
+    - 🍏 introduce `off(fn)` and the `Off` type, for making ordinary cleanup fns into proper disposables without mutating the original fn.
+    - 🍏 integrate disposable support into `ev`, `cycle`, `subby`, and `pubby`.
+    - 🍏 introduce `scope` and `asyncScope`, thin callable wrappers around native `DisposableStack` and `AsyncDisposableStack`.
+        - directly invoke a scope as shorthand for its `.use()` method.
+        - expose the full native stack api.
+        - `.move()` transfers ownership and returns another callable scope.
+        ```ts
+        using use = scope()
+        use(ev(window, {resize: onResize}))
+        use(onChange(fn))
+        use.defer(() => console.log("goodbye"))
+        ```
+    - 🔶 deprecate `disposer`, `Disposer`, `Disposable` (our old type), and `disposables`, in favor of native disposable facilities.
+- 🟥 delete previously deprecated stuff.
+    - `count2d` -> `grid`
+    - `dataViewFrom` -> `dataView`
+    - `happy`, `sad` -> `isHappy`, `isSad`
+    - `is` namespace -> direct fns like `isNumber`, `isString`, etc.
+    - `deep` namespace -> direct fns like `deepEqual`, `deepFreeze`, etc.
+    - `time` namespace -> direct time fns.
+    - `ob`, `obMap`, `obFilter` -> `obmap`, `obfilter`
+    - `sub`, `pub`, `xub`, and their associated types -> `subby`, `pubby`, and their associated types.
+- 🟥 migrate `Rollerstat` to `subby`.
+    - `.on` is now just a subscription fn, without the old pubsub facilities attached.
+- 🟥 simplify `mulberry` signature to `mulberry(...entropy)`.
+    - 🚨 **single-number seeds now produce different random sequences!**
+    - accepts any number of strings and numbers.
+    - all entropy is now processed through `hash32`.
+    - `mulberry()` is now deterministic. use `mulberry(rand32())` for a random seed.
+- 🔶 rename time fns (old names are deprecated).
+    - `pastSeconds` -> `secondsAgo`
+    - `futureSeconds` -> `secondsAhead`
+    - likewise for minutes, hours, and days.
+- 🔶 deprecate `deepClone` in favor of native `structuredClone` (note their cloning semantics differ).
+- 🔶 deprecate `escapeRegex` in favor of native `RegExp.escape`.
+- 🍏 enhance `guarantee` to follow native `Map.getOrInsertComputed` semantics while supporting custom `MapLike` structures.
+    - pass the key to the factory fn.
+    - validate factory fn callability.
+    - canonicalize negative-zero keys.
+- 🍏 add `canonicalKey` helper for canonicalizing map keys.
+- 🍏 upgrade `Bimap` for compatibility with es2026.
+    - override `getOrInsert` and `getOrInsertComputed` to maintain bidirectional mappings.
+    - fix negative-zero key canonicalization.
+- 🍏 overhaul readme documentation.
+    - new events and disposables sections.
+    - ♻️ examples demonstrating disposable compatibility.
+- 🍏 update dependencies.
 
 
 

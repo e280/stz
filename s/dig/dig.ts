@@ -1,6 +1,6 @@
 
-import {is} from "../is.js"
 import {ok, err} from "../ok/index.js"
+import {isArray, isObject} from "../is.js"
 
 /** drill into an object/array tree and return the value at the given path */
 export function dig<Value>(
@@ -11,7 +11,7 @@ export function dig<Value>(
 	let current: any = target
 
 	for (const key of path) {
-		if (!(is.object(current) || is.array(current)))
+		if (!(isObject(current) || isArray(current)))
 			return err("not traversable" as const)
 
 		if (!Object.hasOwn(current, key))

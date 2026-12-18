@@ -2,7 +2,6 @@
 import {expect, Science, test} from "@e280/science"
 import {toq} from "./index.js"
 import {txt} from "../data/txt.js"
-import {deep} from "../deep/index.js"
 import {deepEqual} from "../deep/equal.js"
 
 export default Science.suite({
@@ -18,7 +17,7 @@ export default Science.suite({
 			["data.binary", new Uint8Array([0xDE, 0xAD, 0xBE, 0xEF])],
 		]
 		const b = [...toq.unpack(toq.pack(a))]
-		expect(deep.equal(a, b)).ok()
+		expect(a).deep(b)
 	}),
 
 	"wrong magic bytes cause failure": test(async() => {

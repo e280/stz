@@ -4,35 +4,37 @@ export const minutes = (n: number) => (n * seconds(60))
 export const hours = (n: number) => (n * minutes(60))
 export const days = (n: number) => (n * hours(24))
 
-export const pastSeconds = (n: number) => (Date.now() - seconds(n))
-export const pastMinutes = (n: number) => (Date.now() - minutes(n))
-export const pastHours = (n: number) => (Date.now() - hours(n))
-export const pastDays = (n: number) => (Date.now() - days(n))
+export const secondsAgo = (n: number) => (Date.now() - seconds(n))
+export const minutesAgo = (n: number) => (Date.now() - minutes(n))
+export const hoursAgo = (n: number) => (Date.now() - hours(n))
+export const daysAgo = (n: number) => (Date.now() - days(n))
 
-export const futureSeconds = (n: number) => (Date.now() + seconds(n))
-export const futureMinutes = (n: number) => (Date.now() + minutes(n))
-export const futureHours = (n: number) => (Date.now() + hours(n))
-export const futureDays = (n: number) => (Date.now() + days(n))
+export const secondsAhead = (n: number) => (Date.now() + seconds(n))
+export const minutesAhead = (n: number) => (Date.now() + minutes(n))
+export const hoursAhead = (n: number) => (Date.now() + hours(n))
+export const daysAhead = (n: number) => (Date.now() + days(n))
 
-/** @deprecated de-namespaced, see fns like `seconds`, `futureSeconds`, `pastSeconds`. */
-export const time = {
-	seconds: (n: number) => (n * 1000),
-	minutes: (n: number) => (n * time.seconds(60)),
-	hours: (n: number) => (n * time.minutes(60)),
-	days: (n: number) => (n * time.hours(24)),
+/** @deprecated use {@link secondsAgo} instead */
+export const pastSeconds = secondsAgo
 
-	future: {
-		seconds: (n: number) => (Date.now() + time.seconds(n)),
-		minutes: (n: number) => (Date.now() + time.minutes(n)),
-		hours: (n: number) => (Date.now() + time.hours(n)),
-		days: (n: number) => (Date.now() + time.days(n)),
-	},
+/** @deprecated use {@link minutesAgo} instead */
+export const pastMinutes = minutesAgo
 
-	past: {
-		seconds: (n: number) => (Date.now() - time.seconds(n)),
-		minutes: (n: number) => (Date.now() - time.minutes(n)),
-		hours: (n: number) => (Date.now() - time.hours(n)),
-		days: (n: number) => (Date.now() - time.days(n)),
-	},
-}
+/** @deprecated use {@link hoursAgo} instead */
+export const pastHours = hoursAgo
+
+/** @deprecated use {@link daysAgo} instead */
+export const pastDays = daysAgo
+
+/** @deprecated use {@link secondsAhead} instead */
+export const futureSeconds = secondsAhead
+
+/** @deprecated use {@link minutesAhead} instead */
+export const futureMinutes = minutesAhead
+
+/** @deprecated use {@link hoursAhead} instead */
+export const futureHours = hoursAhead
+
+/** @deprecated use {@link daysAhead} instead */
+export const futureDays = daysAhead
 

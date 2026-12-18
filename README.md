@@ -1,13 +1,13 @@
 
 # 🏂 `@e280/stz`
-> *my typescript everyday carry*
+> *my typescript everyday carry.*
 
-environment-agnostic zero-dependency tools and utilities. by https://e280.org/
+environment-agnostic zero-dependency tools and utilities. for evergreen browsers or node 24+. by https://e280.org/
 
 🍴 [**utensils**](#utensils)  
 ⏳ [**async/fns**](#async)  
-📣 [**subby**](#subby)  
-🧹 [**housekeeping**](#housekeeping)  
+📣 [**events**](#events)  
+♻️ [**disposables**](#disposables)  
 🎲 [**rand**](#rand)  
 ✅ [**ok, err, result**](#ok)  
 🧬 [**hex and more**](#hex)  
@@ -38,7 +38,8 @@ import {got} from "@e280/stz"
     ```ts
     const value = need(map, "my_key")
     ```
-- **guarantee** — get-or-create a Map value.
+- **guarantee** — get-or-create a Map value.  
+    > it's like `map.getOrInsertComputed` but works on map-like objects with has/get/set methods.
     ```ts
     const value = guarantee(map, "my_key", () => 123)
     ```
@@ -46,7 +47,8 @@ import {got} from "@e280/stz"
     ```ts
     setEntries(map, [["my_key1", 123], ["my_key2", 234]])
     ```
-- **Bimap** — like a normal map, but `keyOf` makes it double-sided.
+- **Bimap** — like a normal map, but `keyOf` makes it double-sided.  
+    > values need to be unique, just like the keys.
     ```ts
     const labels = new Bimap<number, string>()
     labels.set(1, "alpha")
@@ -136,19 +138,19 @@ import {got} from "@e280/stz"
     hours(1)
     days(1)
     ```
-    timestamps after Date.now:
+    timestamps in the future:
     ```ts
-    futureSeconds(1)
-    futureMinutes(1)
-    futureHours(1)
-    futureDays(1)
+    secondsAhead(1)
+    minutesAhead(1)
+    hoursAhead(1)
+    daysAhead(1)
     ```
-    timestamps before Date.now:
+    timestamps in the past:
     ```ts
-    pastSeconds(1)
-    pastMinutes(1)
-    pastHours(1)
-    pastDays(1)
+    secondsAgo(1)
+    minutesAgo(1)
+    hoursAgo(1)
+    daysAgo(1)
     ```
 
 
@@ -170,6 +172,10 @@ import {got} from "@e280/stz"
     ```
     ```ts
     stop() // cancel the cycle.
+    ```
+    ```ts
+    // ♻️ disposable.
+    using stop = cycle(myFn)
     ```
 - **concurrent** — await a group of named promises.
     ```ts
@@ -246,9 +252,9 @@ import {got} from "@e280/stz"
 
 
 
-<br/><a id="subby"></a>
+<br/><a id="events"></a>
 
-## 📣 subby
+## 📣 events
 
 - **subby** — create a subscriber fn.
     ```ts
@@ -278,13 +284,13 @@ import {got} from "@e280/stz"
     ```ts
     off() // stop listening.
     ```
-- 🧙‍♂️ 'subby' and 'pubby' give you the same goody-bag.
+- 🧙‍♂️ `subby` and `pubby` give you the same goody-bag.
     ```ts
     // limited 'on' and 'publish' fns without whole toolkit.
     const {on, publish} = subby()
     ```
     ```ts
-    const {publishAsync} = subby()
+    const {publishAsync} = subby<[number]>()
 
     await publishAsync(123)
       // awaits every listener (they can be async).
@@ -296,14 +302,14 @@ import {got} from "@e280/stz"
     ```ts
     on.set.size // direct access to the set of listeners.
     ```
-
-
-
-<br/><a id="housekeeping"></a>
-
-## 🧹 housekeeping
-
-- **ev** — event listeners.
+- `subby`, `pubby`, and the `off` fns are all proper disposables.
+    ```ts
+    // ♻️ disposable.
+    using on = subby()
+    using off = on(myFn)
+    ```
+- **ev** — event listeners.  
+    > uses `addEventListener` and `removeEventListener`.
     ```ts
     import {ev} from "@e280/stz"
 
@@ -314,37 +320,62 @@ import {got} from "@e280/stz"
 
     off() // removes both listeners
     ```
-- **disposer** — cleanup resources.
     ```ts
-    const dispose = disposer()
-
-    dispose.schedule(() => console.log("dispose 1"))
-    dispose.schedule(() => console.log("dispose 2"))
-    dispose.schedule(cycle(myGameloop))
-    dispose.schedule(ev(window, {keydown: myKeydown}))
-
-    dispose() // dispose everything backwards
-      // *dispose ev*
-      // *dispose cycle*
-      // "dispose 2"
-      // "dispose 1"
+    // ♻️ disposable.
+    using off = ev(window, myListeners)
     ```
-    more disposer tricks.
+
+
+
+<br/><a id="disposables"></a>
+
+## ♻️ disposables
+
+- **off** — make a proper disposable from a simple dispose fn.
     ```ts
-    const myThing = dispose.own(new MyThing(), t => t.dispose())
-      // create a thing and schedule its dispose
+    using fn = off(() => myDispose())
     ```
     ```ts
-    const myThing = dispose.disposable(new MyThing())
-      // return and schedule a Disposable thing
+    // now these two forms are equivalent:
+    fn()
+    fn[Symbol.dispose]()
+    ```
+- **scope** — a `DisposableStack` which is also a directly-callable `use` fn.  
+    ```ts
+    import {scope} from "@e280/stz"
     ```
     ```ts
-    const {dispose, schedule, own, disposable} = disposer()
+    function setupMyStuff() {
 
-    schedule(cycle(myGameloop))
-    const myThing = disposable(new MyThing)
+      // create the scope.
+      using use = scope()
 
-    dispose()
+      // collect disposable resources.
+      use(cycle(myGameloop))
+      use(ev(window, myListeners))
+      use(onChange(myFn))
+
+      // pass the disposal responsibility to the caller.
+      return use.move()
+    }
+    ```
+- **asyncScope** — same as `scope` but for `AsyncDisposableStack`.  
+    ```ts
+    import {asyncScope} from "@e280/stz"
+    ```
+    ```ts
+    async function setupMyStuff() {
+      await using use = asyncScope()
+
+      // collect disposable resources.
+      use(cycle(myGameloop))
+
+      use.defer(async() => {
+        await disconnect()
+      })
+
+      return use.move()
+    }
     ```
 
 
@@ -397,10 +428,14 @@ import {got} from "@e280/stz"
     const random = mulberry(123)
 
     random()
-      // 0.7872516233474016
+      // 0.4031463374849409
 
     random()
-      // 0.1785435655619949
+      // 0.8645906527526677
+    ```
+    ```ts
+    // seed a number generator with some assorted entropy.
+    mulberry("terrain", "noise", 123)
     ```
 - **rand32** — crypto-random unsigned 32-bit integer.
     ```ts

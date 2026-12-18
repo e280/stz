@@ -31,37 +31,3 @@ export const obfilter = <Ob extends object>(
 	) as {[P in keyof Ob]?: Ob[keyof Ob]}
 }
 
-////////////////////////////////////////////////////////////////
-
-/** @deprecated use `obmap` and `obfilter` directly. */
-export function ob<Ob extends object>(o: Ob) {
-	return {
-		map: <Value>(transform: ObTransform<Ob, Value>) => (
-			obMap(o, transform)
-		),
-		filter: (predicate: ObPredicate<Ob>) => (
-			obFilter(o, predicate)
-		),
-	}
-}
-
-/** @deprecated */
-ob.pipe = Object.freeze({
-	map: <O extends {}, Value>(
-			transform: (value: O[keyof O], key: keyof O) => Value,
-		) => (
-		(o: O) => obMap(o, transform)
-	),
-	filter: <O extends {}>(
-			transform: (value: O[keyof O], key: keyof O) => boolean,
-		) => (
-		(o: O) => obFilter(o, transform) as {[key: string]: O[keyof O]}
-	),
-})
-
-/** @deprecated renamed to `obmap` */
-export const obMap = obmap
-
-/** @deprecated renamed to `obfilter` */
-export const obFilter = obfilter
-

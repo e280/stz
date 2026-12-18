@@ -1,4 +1,6 @@
 
+import {off} from "./off.js"
+
 /**
  * repeat the given async function over and over.
  *  - consider using `nap` in your fn to create a delay
@@ -7,10 +9,10 @@ export function cycle(fn: (stop: () => void) => unknown | Promise<unknown>) {
 	let timeout: any
 	let stopped = false
 
-	const stop = () => {
+	const stop = off(() => {
 		stopped = true
 		clearTimeout(timeout)
-	}
+	})
 
 	const tick = async() => {
 		if (stopped) return

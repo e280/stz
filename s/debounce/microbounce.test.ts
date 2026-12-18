@@ -1,10 +1,10 @@
 
 import {nap} from "../nap.js"
 import {microbounce} from "./microbounce.js"
-import {Science, expect} from "@e280/science"
+import {expect, suite, test} from "@e280/science"
 
-export default Science.suite({
-	"reduces many calls into one": Science.test(async() => {
+export default suite({
+	"reduces many calls into one": test(async() => {
 		let count = 0
 		const increment = microbounce(() => { count += 1 })
 		increment()
@@ -14,7 +14,7 @@ export default Science.suite({
 		expect(count).is(1)
 	}),
 
-	"uses last args": Science.test(async() => {
+	"uses last args": test(async() => {
 		let count = 0
 		const add = microbounce((n: number) => { count += n })
 		add(1)
@@ -24,7 +24,7 @@ export default Science.suite({
 		expect(count).is(3)
 	}),
 
-	"last return is promised": Science.test(async() => {
+	"last return is promised": test(async() => {
 		let count = 0
 		const hit = microbounce((n: number) => {
 			count++
@@ -37,7 +37,7 @@ export default Science.suite({
 		expect(last).is(103)
 	}),
 
-	"last return type for async looks good": Science.test(async() => {
+	"last return type for async looks good": test(async() => {
 		let count = 0
 		const hit = microbounce(async(n: number) => {
 			count++
@@ -50,7 +50,7 @@ export default Science.suite({
 		expect(last).is(103)
 	}),
 
-	"do it twice": Science.test(async() => {
+	"do it twice": test(async() => {
 		{
 			let count = 0
 			const increment = microbounce(() => { count += 1 })
@@ -69,6 +69,12 @@ export default Science.suite({
 			await nap(10)
 			expect(count).is(1)
 		}
+	}),
+
+	"propagates synchronous exceptions": test(async() => {
+		const error = new Error("oops")
+		const run = microbounce(() => { throw error })
+		await expect(run).throwsAsync()
 	}),
 })
 

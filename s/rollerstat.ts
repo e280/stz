@@ -1,14 +1,18 @@
 
-import {sub} from "./pubsub.js"
+import {subby} from "./subby.js"
 
 export class Rollerstat {
-	on = sub<[number]>()
+	#subby = subby<[number]>()
 
 	#memoryLimit = 10
 	#array: number[] = []
 
 	constructor(memoryLimit = this.#memoryLimit) {
 		this.memoryLimit = memoryLimit
+	}
+
+	get on() {
+		return this.#subby.on
 	}
 
 	get memoryLimit() {
@@ -60,7 +64,7 @@ export class Rollerstat {
 	add(x: number) {
 		this.#array.push(x)
 		this.#trim()
-		this.on.publish(x)
+		this.#subby.publish(x)
 		return this
 	}
 

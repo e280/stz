@@ -1,7 +1,8 @@
 
+import {off, Off} from "./off.js"
 import {defer, Deferred} from "./defer.js"
 
-export type On<P extends any[] = []> = (fn: Fn<P>) => () => void
+export type On<P extends any[] = []> = (fn: Fn<P>) => Off
 export type Publish<P extends any[] = []> = (...p: P) => void
 
 export type Subby<P extends any[] = []> = On<P> & ReturnType<typeof mk<P>>
@@ -38,7 +39,7 @@ function mk<P extends any[]>() {
 
 	const on = (fn: Fn<P>) => {
 		set.add(fn)
-		return () => { set.delete(fn) }
+		return off(() => void set.delete(fn))
 	}
 
 	const once = (fn: Fn<P>) => {
@@ -63,6 +64,9 @@ function mk<P extends any[]>() {
 	const clear = () => set.clear()
 	const dispose = clear
 
-	return {set, on, once, publish, publishAsync, next, clear, dispose}
+	return {
+		set, on, once, publish, publishAsync, next, clear, dispose,
+		[Symbol.dispose]: dispose,
+	}
 }
 

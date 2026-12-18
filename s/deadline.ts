@@ -1,5 +1,5 @@
 
-import {is} from "./is.js"
+import {isFn} from "./is.js"
 
 export const defaultTimeout = 60_000
 
@@ -11,7 +11,7 @@ export class DeadlineError extends Error {
 }
 
 async function invoke<R>(fn: Promise<R> | (() => Promise<R>)) {
-	return is.fn(fn)
+	return isFn(fn)
 		? fn()
 		: fn
 }

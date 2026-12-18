@@ -1,4 +1,5 @@
 
+/** @deprecated usen native `structuredClone` instead. */
 export function deepClone<T>(data: T, refs = new Set<any>()): T {
 
 	if (refs.has(data))

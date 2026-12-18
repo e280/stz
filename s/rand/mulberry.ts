@@ -27,10 +27,10 @@ function string32(text: string) {
 	return mix32(hash)
 }
 
-export function hash32(...values: (number | string)[]) {
+export function hash32(...entropy: (number | string)[]) {
 	let hash = 0x9E3779B9
 
-	for (const value of values) {
+	for (const value of entropy) {
 		const u32 = typeof value === "string"
 			? string32(value)
 			: value >>> 0
@@ -43,15 +43,8 @@ export function hash32(...values: (number | string)[]) {
 	return hash
 }
 
-export function mulberry(
-		u32 = rand32(),
-		...salts: (number | string)[]
-	): Random {
-
-	let state = salts.length
-		? hash32(u32, ...salts)
-		: u32 >>> 0
-
+export function mulberry(...entropy: (number | string)[]): Random {
+	let state = hash32(...entropy)
 	return () => {
 		state = (state + step) >>> 0
 		return mix32(state) / scale

@@ -1,4 +1,5 @@
 
+/** @deprecated upgrade to native `DisposableStack` or stz `scope`. */
 export type Disposer = {
 	(): void
 	dispose: () => void
@@ -10,10 +11,12 @@ export type Disposer = {
 	disposables: <X extends Disposable>(x: X) => X
 }
 
+/** @deprecated upgrade to native `DisposableStack` or stz `scope`. */
 export type Disposable = {
 	dispose: () => void
 }
 
+/** @deprecated upgrade to native `DisposableStack` or stz `scope`. */
 export function disposer(): Disposer {
 	let fns: (() => void)[] = []
 
