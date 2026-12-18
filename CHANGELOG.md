@@ -12,6 +12,8 @@
 
 ### v0.5.0
 - 🟥 upgrade to es2026 and typescript 7.1.
+    - stz now assumes your environment supports `Symbol.dispose`, `DisposableStack`, and other es2026 features.
+    - evergreen browsers. minimum node version `24`.
 - 🟥 completely redesign resource management around javascript's explicit resource management standard (`using` and `await using`).
     - 🟥 remove the old scope system (`Scope`, `Scoped`, `scoped`, and `Trash`).
     - 🟥 require native support for the new disposal facilities (stz does not provide polyfills or ponyfills).

@@ -21,6 +21,9 @@
 		"test": "node x/tests.test.js",
 		"count": "find s -path '*/_archive' -prune -o -name '*.ts' -exec wc -l {} +"
 	},
+	"engines": {
+		"node": ">=24"
+	},
 	"devDependencies": {
 		"@e280/octo": "^0.1.7",
 		"@e280/science": "^0.1.14",

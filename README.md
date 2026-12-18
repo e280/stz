@@ -1,8 +1,8 @@
 
 # 🏂 `@e280/stz`
-> *my typescript everyday carry*
+> *my typescript everyday carry.*
 
-environment-agnostic zero-dependency tools and utilities. by https://e280.org/
+environment-agnostic zero-dependency tools and utilities. for evergreen browsers or node 24+. by https://e280.org/
 
 🍴 [**utensils**](#utensils)  
 ⏳ [**async/fns**](#async)  
