@@ -1,4 +1,6 @@
 
+/// <reference lib="esnext.disposable" preserve="true" />
+
 export * from "./data/bytename/bytename.js"
 export * from "./data/bytename/thumbprint.js"
 export * from "./data/base-x-codecs.js"
